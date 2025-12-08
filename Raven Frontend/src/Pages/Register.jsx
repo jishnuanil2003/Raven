@@ -1,14 +1,31 @@
 import React, { useState } from 'react';
 import logo from '../assets/logo.png';
 import { NavLink } from 'react-router-dom';
+import axios from 'axios';
 
 const Register = () => {
     const [name, setName] = useState('');
     const [mobile, setMobile] = useState('');
-    const [email, setEmail] = useState('');
 
-    const isFormValid = name && mobile && email && /^[0-9]{10}$/.test(mobile) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const isFormValid = name && mobile && /^[0-9]{10}$/.test(mobile);
 
+    const handleRegisteration = async (e) => {
+        e.preventDefault()
+        try {
+            const res = await axios.post("http://127.0.0.1:8000/modules/api/users/auth/register", {
+                name: name,
+                mobile: mobile
+            },
+                {
+                    headers: { "Content-Type": "application/json" }
+                }
+            );
+
+            alert(res.data.message);
+        } catch (error) {
+            console.log("Error :", error)
+        }
+    }
     return (
         <div className="min-h-screen w-screen bg-black text-white flex items-center justify-center p-10">
             <div className="w-full max-w-md flex flex-col items-center">
@@ -20,12 +37,13 @@ const Register = () => {
                 <h2 className="text-2xl font-bold mb-6">Welcome Buddy! Create an Account</h2>
 
                 {/* Form */}
-                <form className="space-y-5 w-full">
+                <form className="space-y-5 w-full" onSubmit={handleRegisteration}>
                     {/* Name */}
                     <div>
                         <label className="block mb-1 text-sm">Name <span className="text-red-500">*</span></label>
                         <input
                             type="text"
+                            name="name"
                             required
                             value={name}
                             onChange={(e) => setName(e.target.value)}
@@ -41,20 +59,9 @@ const Register = () => {
                             maxLength="10"
                             inputMode="numeric"
                             required
+                            name='mobile'
                             value={mobile}
                             onChange={(e) => setMobile(e.target.value.replace(/[^0-9]/g, ''))}
-                            className="w-full px-3 py-2 bg-transparent border border-white rounded outline-none text-white"
-                        />
-                    </div>
-
-                    {/* Email */}
-                    <div>
-                        <label className="block mb-1 text-sm">Email <span className="text-red-500">*</span></label>
-                        <input
-                            type="email"
-                            required
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
                             className="w-full px-3 py-2 bg-transparent border border-white rounded outline-none text-white"
                         />
                     </div>

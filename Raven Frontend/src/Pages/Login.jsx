@@ -1,13 +1,48 @@
 import React, { useState } from 'react'
 import logo from '../assets/logo.png'
 import { NavLink } from 'react-router-dom'
+import axios from 'axios'
+import { useNavigate } from 'react-router-dom'
 
 const Login = () => {
+    const navigate = useNavigate()
     const [mobile, setMobile] = useState()
     const [otp, setOtp] = useState(['', '', '', ''])
     const isMobile = mobile?.Length === 10
     const inputRefs = [React.useRef(null), React.useRef(null), React.useRef(null), React.useRef(null)];
 
+    const handleLogin = async(e)=>{
+        e.preventDefault()
+        try {
+            const res = await axios.post("http://127.0.0.1:8000/modules/api/users/verify-otp",{
+            mobile,
+            otp: FinalOtp
+            })
+            console.log(res.data)
+
+            localStorage.setItem("acess_token", res.data.token.access);
+            localStorage.setItem("refresh_token", res.data.token.refresh);
+
+            navigate('/favourite')
+
+        } catch (error) {
+            
+        }
+    }
+    const sendOtp = async (e) => {
+        e.preventDefault()
+        try {
+            const res = await fetch("http://127.0.0.1:8000/modules/api/users/send-otp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mobile }),
+        });
+        const data = await res.json();
+        console.log(data);
+        } catch (error) {
+            console.log("Error :",error)
+        }
+    };
     const handleOtpChange = (value, index) => {
         try {
             const newOtp = [...otp];
@@ -40,7 +75,7 @@ const Login = () => {
                 </h2>
 
                 {/* Form */}
-                <form className="space-y-5">
+                <form className="space-y-5" onSubmit={handleLogin}>
                     {/* Phone Number */}
                     <div>
                         <label className="block mb-1 text-sm">Phone Number</label>
@@ -48,9 +83,9 @@ const Login = () => {
                             <input
                                 type="number"
                                 className="w-full px-3 py-2 bg-transparent border border-white rounded outline-none text-white"
-                                onChange={(e)=>setMobile(e.target.value)}
+                                onChange={(e) => setMobile(e.target.value)}
                             />
-                            <button className={`bg-white px-4 py-2 text-black font-semibold rounded-md ${/^[0-9]{10}$/.test(mobile)? 'cursor-pointer hover:bg-gray-300':'cursor-not-allowed opacity-50'}`}>generate</button>
+                            <button type='button' className={`bg-white px-4 py-2 text-black font-semibold rounded-md ${/^[0-9]{10}$/.test(mobile) ? 'cursor-pointer hover:bg-gray-300' : 'cursor-not-allowed opacity-50'}`} onClick={sendOtp}>generate</button>
                         </div>
                     </div>
 
@@ -127,7 +162,7 @@ const Login = () => {
                 <p className="mt-6 text-sm">
                     New Here? Then create an account{" "}
                     <NavLink to={'/register'}><span className="underline cursor-pointer" >Register</span></NavLink>
-                    
+
                 </p>
             </div>
         </div>
